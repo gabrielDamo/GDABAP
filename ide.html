@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SAP ABAP IDE – Gabriel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══ RESET ══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+
+/* ══ TOKENS ══ */
+:root{
+  --bg0:#0a0e13;
+  --bg1:#0f1419;
+  --bg2:#141c26;
+  --bg3:#1a2333;
+  --bg4:#1e2a3a;
+  --border:rgba(255,255,255,.07);
+  --text:#cdd9e5;
+  --text2:#768a9e;
+  --text3:#4a6175;
+  --green:#22c55e;
+  --green2:#16a34a;
+  --green-dim:rgba(34,197,94,.15);
+  --yellow:#f0c040;
+  --blue:#79c0ff;
+  --purple:#d2a8ff;
+  --orange:#ffa657;
+  --red:#f85149;
+  --cyan:#39d0d8;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Plus Jakarta Sans',sans-serif;
+  --glow:0 0 12px rgba(34,197,94,.4);
+}
+
+body{
+  font-family:var(--mono);
+  background:var(--bg0);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  user-select:none;
+}
+
+/* ══ SAP TITLE BAR ══ */
+.sap-titlebar{
+  height:28px;
+  background:linear-gradient(180deg,#1e3a2e,#0f2318);
+  border-bottom:1px solid rgba(34,197,94,.2);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 10px;
+  flex-shrink:0;
+}
+.sap-titlebar__left{
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;color:var(--green);font-weight:700;
+}
+.sap-titlebar__logo{
+  display:flex;align-items:center;gap:5px;
+}
+.sap-logo-mark{
+  width:18px;height:18px;border-radius:4px;
+  background:var(--green);
+  display:grid;place-items:center;
+  font-size:10px;font-weight:900;color:#000;
+  font-family:var(--sans);
+}
+.sap-titlebar__right{
+  display:flex;gap:6px;
+}
+.win-btn{
+  width:12px;height:12px;border-radius:50%;
+  border:none;cursor:pointer;transition:filter .15s;
+}
+.win-btn:hover{filter:brightness(1.3);}
+.win-btn--min{background:#f0c040;}
+.win-btn--max{background:#22c55e;}
+.win-btn--close{background:#f85149;}
+
+/* ══ SAP MENU BAR ══ */
+.sap-menubar{
+  height:24px;
+  background:var(--bg1);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  padding:0 8px;
+  gap:2px;
+  flex-shrink:0;
+}
+.menu-item{
+  font-size:11px;color:var(--text2);
+  padding:2px 8px;border-radius:3px;
+  cursor:pointer;transition:all .15s;
+  white-space:nowrap;
+}
+.menu-item:hover{background:var(--bg3);color:var(--text);}
+.menu-sep{width:1px;height:14px;background:var(--border);margin:0 2px;}
+
+/* ══ TOOLBAR ══ */
+.sap-toolbar{
+  height:36px;
+  background:var(--bg1);
+  border-bottom:2px solid rgba(34,197,94,.12);
+  display:flex;
+  align-items:center;
+  padding:0 8px;
+  gap:4px;
+  flex-shrink:0;
+}
+.tool-btn{
+  height:26px;
+  display:inline-flex;align-items:center;gap:5px;
+  padding:0 10px;
+  border-radius:4px;
+  border:1px solid var(--border);
+  background:var(--bg3);
+  color:var(--text2);
+  font-family:var(--mono);
+  font-size:11px;font-weight:600;
+  cursor:pointer;
+  transition:all .15s;
+  white-space:nowrap;
+}
+.tool-btn:hover{background:var(--bg4);color:var(--text);border-color:rgba(34,197,94,.2);}
+.tool-btn--primary{
+  background:var(--green);border-color:var(--green);
+  color:#000;font-weight:700;
+}
+.tool-btn--primary:hover{background:#16a34a;box-shadow:var(--glow);}
+.tool-btn--danger{border-color:rgba(248,81,73,.3);color:var(--red);}
+.tool-btn--danger:hover{background:rgba(248,81,73,.1);}
+.tool-sep{width:1px;height:20px;background:var(--border);margin:0 2px;}
+
+/* T-Code box */
+.tcode-box{
+  display:flex;align-items:center;gap:0;
+  margin-left:6px;
+}
+.tcode-label{
+  font-size:10px;color:var(--text3);
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-right:none;
+  padding:3px 7px;
+  border-radius:4px 0 0 4px;
+  white-space:nowrap;
+}
+.tcode-input{
+  width:90px;
+  background:var(--bg0);
+  border:1px solid rgba(34,197,94,.3);
+  border-radius:0 4px 4px 0;
+  color:var(--green);
+  font-family:var(--mono);
+  font-size:12px;font-weight:700;
+  padding:3px 7px;
+  outline:none;
+  transition:box-shadow .15s;
+}
+.tcode-input:focus{box-shadow:0 0 0 2px rgba(34,197,94,.2);}
+
+.toolbar-spacer{flex:1;}
+
+/* ══ TABS ══ */
+.tabs-bar{
+  height:32px;
+  background:var(--bg1);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:flex-end;
+  padding:0 8px;
+  gap:2px;
+  flex-shrink:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs-bar::-webkit-scrollbar{display:none;}
+.tab{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px 5px 12px;
+  border-radius:6px 6px 0 0;
+  border:1px solid transparent;
+  border-bottom:none;
+  background:transparent;
+  color:var(--text3);
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  cursor:pointer;
+  transition:all .15s;
+  white-space:nowrap;
+  position:relative;
+  flex-shrink:0;
+}
+.tab:hover{color:var(--text2);background:var(--bg2);}
+.tab.active{
+  background:var(--bg2);
+  border-color:var(--border);
+  color:var(--green);
+  border-bottom-color:var(--bg2);
+}
+.tab.active::after{
+  content:'';
+  position:absolute;
+  bottom:-1px;left:0;right:0;height:2px;
+  background:var(--green);
+  border-radius:2px 2px 0 0;
+}
+.tab.modified::before{
+  content:'●';font-size:8px;color:var(--orange);margin-right:2px;
+}
+.tab__close{
+  width:14px;height:14px;border-radius:3px;
+  display:grid;place-items:center;
+  font-size:10px;color:var(--text3);
+  background:none;border:none;cursor:pointer;
+  transition:all .15s;
+  line-height:1;
+}
+.tab__close:hover{background:rgba(248,81,73,.2);color:var(--red);}
+.tab__add{
+  margin-left:4px;
+  width:22px;height:22px;
+  border-radius:4px;
+  border:1px dashed var(--border);
+  background:none;
+  color:var(--text3);
+  cursor:pointer;
+  display:grid;place-items:center;
+  font-size:14px;
+  transition:all .15s;
+  flex-shrink:0;
+  align-self:center;
+}
+.tab__add:hover{border-color:rgba(34,197,94,.4);color:var(--green);}
+
+/* ══ MAIN LAYOUT ══ */
+.ide-body{
+  display:flex;
+  flex:1;
+  overflow:hidden;
+}
+
+/* ══ SIDEBAR ══ */
+.ide-sidebar{
+  width:220px;
+  min-width:220px;
+  background:var(--bg1);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  transition:width .2s;
+}
+.ide-sidebar.collapsed{width:0;min-width:0;}
+.sidebar-head{
+  padding:8px 10px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+  color:var(--text3);
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;
+}
+.sidebar-head span{cursor:pointer;color:var(--text3);transition:color .15s;}
+.sidebar-head span:hover{color:var(--green);}
+.sidebar-tree{
+  flex:1;overflow-y:auto;padding:6px 4px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,197,94,.2) transparent;
+}
+.tree-group{margin-bottom:4px;}
+.tree-group-label{
+  font-size:10px;color:var(--text3);
+  padding:4px 8px;
+  letter-spacing:.5px;
+  cursor:default;
+  display:flex;align-items:center;gap:5px;
+}
+.tree-group-label::before{content:'▸';font-size:9px;transition:transform .15s;}
+.tree-group.open .tree-group-label::before{content:'▾';}
+.tree-file-btn{
+  width:100%;
+  display:flex;align-items:center;gap:7px;
+  padding:5px 10px;
+  border-radius:4px;
+  border:none;
+  background:none;
+  color:var(--text2);
+  font-family:var(--mono);font-size:11px;
+  cursor:pointer;
+  text-align:left;
+  transition:all .15s;
+}
+.tree-file-btn:hover{background:var(--bg3);color:var(--text);}
+.tree-file-btn.active{
+  background:rgba(34,197,94,.1);
+  color:var(--green);
+  border-left:2px solid var(--green);
+  padding-left:8px;
+}
+.file-ico{font-size:12px;}
+
+/* ══ EDITOR AREA ══ */
+.editor-area{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--bg0);
+}
+
+/* Breadcrumb */
+.editor-breadcrumb{
+  height:22px;
+  background:var(--bg1);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 12px;
+  gap:4px;
+  font-size:10px;color:var(--text3);
+  flex-shrink:0;
+}
+.breadcrumb-sep{color:var(--text3);opacity:.4;}
+.breadcrumb-part{cursor:pointer;transition:color .15s;}
+.breadcrumb-part:hover{color:var(--text);}
+.breadcrumb-part.active{color:var(--green);}
+
+/* Editor container */
+.editor-container{
+  flex:1;
+  display:flex;
+  overflow:hidden;
+  position:relative;
+}
+
+/* Line numbers */
+.line-numbers{
+  width:48px;min-width:48px;
+  background:var(--bg1);
+  border-right:1px solid var(--border);
+  padding:12px 0;
+  overflow:hidden;
+  text-align:right;
+  user-select:none;
+  flex-shrink:0;
+}
+.line-num{
+  display:block;
+  padding:0 10px 0 0;
+  font-size:12px;
+  line-height:1.6;
+  color:var(--text3);
+  transition:color .1s;
+}
+.line-num.active{color:var(--green);}
+
+/* Code editor */
+#codeEditor{
+  flex:1;
+  background:transparent;
+  border:none;outline:none;
+  resize:none;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.6;
+  color:var(--text);
+  padding:12px 16px;
+  caret-color:var(--green);
+  tab-size:2;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,197,94,.15) transparent;
+  white-space:pre;
+  overflow-wrap:normal;
+}
+#codeEditor:focus{outline:none;}
+
+/* Highlight overlay */
+.editor-highlight{
+  position:absolute;
+  top:0;left:48px;right:0;bottom:0;
+  padding:12px 16px;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.6;
+  pointer-events:none;
+  white-space:pre;
+  overflow:hidden;
+  word-break:normal;
+  overflow-wrap:normal;
+  color:transparent;
+}
+
+/* ══ SPLIT: editor + output ══ */
+.editor-split{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.output-panel{
+  height:200px;
+  min-height:32px;
+  background:var(--bg1);
+  border-top:2px solid rgba(34,197,94,.15);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  transition:height .2s;
+  flex-shrink:0;
+}
+.output-panel.collapsed{height:32px;}
+.output-head{
+  height:32px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  cursor:pointer;
+  gap:8px;
+}
+.output-head:hover{background:var(--bg2);}
+.output-tabs{display:flex;gap:2px;}
+.output-tab{
+  font-size:11px;color:var(--text3);
+  padding:4px 10px;
+  border-radius:4px;
+  cursor:pointer;transition:all .15s;
+  border:1px solid transparent;
+}
+.output-tab:hover{color:var(--text2);}
+.output-tab.active{
+  color:var(--green);
+  background:rgba(34,197,94,.08);
+  border-color:rgba(34,197,94,.2);
+}
+.output-head-right{display:flex;align-items:center;gap:6px;}
+.output-toggle{
+  font-size:10px;color:var(--text3);
+  background:none;border:none;cursor:pointer;
+  padding:2px 6px;border-radius:3px;
+  transition:all .15s;
+}
+.output-toggle:hover{color:var(--text);background:var(--bg3);}
+.output-body{
+  flex:1;overflow-y:auto;padding:10px 14px;
+  font-size:12px;line-height:1.7;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(34,197,94,.15) transparent;
+}
+.out-line{display:flex;gap:8px;align-items:baseline;}
+.out-prefix{color:var(--text3);flex-shrink:0;user-select:none;}
+.out-text{color:var(--text);}
+.out-text.out-success{color:var(--green);}
+.out-text.out-warn{color:var(--yellow);}
+.out-text.out-error{color:var(--red);}
+.out-text.out-info{color:var(--blue);}
+.out-text.out-dim{color:var(--text3);}
+.out-table{
+  border-collapse:collapse;
+  margin:6px 0;
+  font-size:11px;
+  width:100%;
+}
+.out-table th{
+  background:var(--bg3);
+  color:var(--green);
+  padding:4px 10px;
+  border:1px solid var(--border);
+  text-align:left;font-weight:700;
+}
+.out-table td{
+  padding:3px 10px;
+  border:1px solid var(--border);
+  color:var(--text);
+}
+.out-table tr:hover td{background:rgba(34,197,94,.04);}
+
+/* ══ STATUS BAR ══ */
+.statusbar{
+  height:22px;
+  background:linear-gradient(90deg,#0f2318,#0a1a10);
+  border-top:1px solid rgba(34,197,94,.15);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;
+  font-size:10px;
+  color:rgba(34,197,94,.6);
+  flex-shrink:0;
+}
+.status-left,.status-right{display:flex;align-items:center;gap:12px;}
+.status-item{
+  display:flex;align-items:center;gap:4px;
+  cursor:default;
+  transition:color .15s;
+  white-space:nowrap;
+}
+.status-item:hover{color:var(--green);}
+.status-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  animation:statusPulse 2s ease-in-out infinite;
+}
+@keyframes statusPulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,.4);}
+  50%{opacity:.6;box-shadow:0 0 0 4px rgba(34,197,94,0);}
+}
+
+/* ══ SYNTAX COLORS ══ */
+.kw    {color:#ff7b72;}  /* keywords ABAP */
+.kw2   {color:#f0883e;}  /* keywords secundários */
+.type  {color:#79c0ff;}  /* tipos */
+.str   {color:#a5d6ff;}  /* strings */
+.cmt   {color:#4a6175;font-style:italic;}  /* comentários */
+.num   {color:#d2a8ff;}  /* números */
+.func  {color:#d2a8ff;}  /* funções/métodos */
+.var   {color:#cdd9e5;}  /* variáveis */
+.op    {color:#ff7b72;}  /* operadores */
+.sap   {color:#22c55e;font-weight:700;}  /* BAPI, RFC, SAP tokens */
+.syvar {color:#f0c040;}  /* sy-* */
+.prag  {color:#4a6175;} /* pragma */
+
+/* ══ CURSOR BLINK ══ */
+@keyframes cursorBlink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(34,197,94,.2);border-radius:99px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(34,197,94,.4);}
+
+/* ══ RESIZE HANDLE ══ */
+.resize-handle{
+  height:4px;
+  background:transparent;
+  cursor:ns-resize;
+  transition:background .15s;
+  flex-shrink:0;
+}
+.resize-handle:hover{background:rgba(34,197,94,.3);}
+
+/* ══ SAP TRANSACTION MODAL ══ */
+.tcode-modal-bg{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.8);
+  z-index:999;
+  align-items:center;
+  justify-content:center;
+}
+.tcode-modal-bg.open{display:flex;}
+.tcode-modal{
+  background:var(--bg2);
+  border:1px solid rgba(34,197,94,.3);
+  border-radius:8px;
+  padding:20px;
+  width:360px;
+  box-shadow:0 16px 48px rgba(0,0,0,.6),var(--glow);
+}
+.tcode-modal h3{color:var(--green);font-size:13px;margin-bottom:12px;}
+.tcode-modal p{font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.6;}
+.tcode-modal-btns{display:flex;gap:8px;justify-content:flex-end;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:700px){
+  .ide-sidebar{display:none;}
+  .menu-item{display:none;}
+  .menu-item:nth-child(-n+3){display:block;}
+}
+
+/* ══ NOTIFICATION TOAST ══ */
+.toast{
+  position:fixed;bottom:32px;right:20px;
+  background:var(--bg3);
+  border:1px solid rgba(34,197,94,.3);
+  border-left:3px solid var(--green);
+  color:var(--text);
+  font-size:11px;
+  padding:8px 14px;
+  border-radius:6px;
+  z-index:999;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+  opacity:0;
+  transform:translateY(8px);
+  transition:opacity .2s,transform .2s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<!-- SAP TITLEBAR -->
+<div class="sap-titlebar">
+  <div class="sap-titlebar__left">
+    <div class="sap-titlebar__logo">
+      <div class="sap-logo-mark">S</div>
+      <span>SAP ABAP Workbench – Portfólio Gabriel</span>
+    </div>
+  </div>
+  <div class="sap-titlebar__right">
+    <button class="win-btn win-btn--min" title="Minimizar" onclick="window.history.back()"></button>
+    <button class="win-btn win-btn--max" title="Maximizar"></button>
+    <button class="win-btn win-btn--close" title="Fechar" onclick="window.close()"></button>
+  </div>
+</div>
+
+<!-- SAP MENU BAR -->
+<div class="sap-menubar">
+  <div class="menu-item">Programa</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item">Editar</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item">Exibir</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item">Utilitários</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item">Ambiente</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item">Ajuda</div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="sap-toolbar">
+  <button class="tool-btn tool-btn--primary" id="btnRun" title="F8 – Executar">▶ Executar</button>
+  <button class="tool-btn" id="btnCheck" title="Ctrl+F2 – Verificar">✔ Verificar</button>
+  <div class="tool-sep"></div>
+  <button class="tool-btn" id="btnNew" title="Novo arquivo">+ Novo</button>
+  <button class="tool-btn" id="btnSave" title="Ctrl+S – Salvar">💾 Salvar</button>
+  <button class="tool-btn" id="btnFormat" title="Formatar código">⟷ Formatar</button>
+  <div class="tool-sep"></div>
+  <button class="tool-btn" id="btnToggleSidebar" title="Toggle sidebar">☰</button>
+  <div class="tool-sep"></div>
+  <div class="tcode-box">
+    <span class="tcode-label">T-Code:</span>
+    <input class="tcode-input" id="tcodeInput" value="SE38" placeholder="SE38" title="Enter para navegar"/>
+  </div>
+  <div class="toolbar-spacer"></div>
+  <button class="tool-btn tool-btn--danger" id="btnClear">🗑 Limpar</button>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar" id="tabsBar">
+  <!-- preenchido por JS -->
+  <button class="tab__add" id="btnAddTab" title="Nova aba">+</button>
+</div>
+
+<!-- MAIN IDE BODY -->
+<div class="ide-body">
+
+  <!-- SIDEBAR -->
+  <div class="ide-sidebar" id="ideSidebar">
+    <div class="sidebar-head">
+      <span>EXPLORADOR</span>
+      <span title="Recolher" id="btnCollapseSidebar">◀</span>
+    </div>
+    <div class="sidebar-tree" id="sidebarTree">
+      <!-- preenchido por JS -->
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="editor-area">
+    <div class="editor-breadcrumb" id="editorBreadcrumb">
+      <span class="breadcrumb-part">Gabriel</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-part">SE38</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-part active" id="bcFileName">novo_programa.abap</span>
+    </div>
+
+    <div class="editor-split">
+      <div class="editor-container" id="editorContainer">
+        <div class="line-numbers" id="lineNumbers"></div>
+        <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      </div>
+
+      <div class="resize-handle" id="resizeHandle"></div>
+
+      <!-- OUTPUT PANEL -->
+      <div class="output-panel" id="outputPanel">
+        <div class="output-head" id="outputHead">
+          <div class="output-tabs">
+            <div class="output-tab active" data-tab="console">Console</div>
+            <div class="output-tab" data-tab="spool">Spool / ALV</div>
+            <div class="output-tab" data-tab="log">Log</div>
+          </div>
+          <div class="output-head-right">
+            <button class="output-toggle" id="btnToggleOutput">▲</button>
+          </div>
+        </div>
+        <div class="output-body" id="outputBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="status-left">
+    <div class="status-item"><span class="status-dot"></span>Sistema Ativo</div>
+    <div class="status-item" id="stClient">Mandante: 100</div>
+    <div class="status-item" id="stUser">Usuário: GABRIEL</div>
+    <div class="status-item" id="stProgram">Programa: ZNOVO</div>
+  </div>
+  <div class="status-right">
+    <div class="status-item" id="stLang">ABAP</div>
+    <div class="status-item" id="stCursor">Ln 1, Col 1</div>
+    <div class="status-item" id="stLines">0 linhas</div>
+    <div class="status-item" id="stTime"></div>
+  </div>
+</div>
+
+<!-- TCODE MODAL -->
+<div class="tcode-modal-bg" id="tcodeModalBg">
+  <div class="tcode-modal">
+    <h3 id="tcodeModalTitle">⚙ SE11 – ABAP Dictionary</h3>
+    <p id="tcodeModalDesc">Navegando para transação...</p>
+    <div class="tcode-modal-btns">
+      <button class="tool-btn" id="tcodeModalCancel">Cancelar</button>
+      <button class="tool-btn tool-btn--primary" id="tcodeModalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// DATA — Snippets e arquivos pré-carregados
+// ══════════════════════════════════════
+const TCODE_DESC = {
+  SE38:"Editor ABAP — Criar/editar/executar programas ABAP",
+  SE11:"ABAP Dictionary — Tabelas, tipos, estruturas e domínios",
+  SE37:"Function Builder — Criar e testar módulos de função",
+  SE16:"Browser de tabelas — Visualizar conteúdo de tabelas SAP",
+  SM30:"View Maintenance — Manutenção de customizing views",
+  SM59:"Destinos RFC — Configurar conexões RFC remotas",
+  SEGW:"SAP Gateway Service Builder — Criar serviços OData",
+  SU01:"Manutenção de usuários — Criar/modificar usuários SAP",
+  ST05:"Performance Trace — Rastrear SQL e RFC calls",
+  SM21:"Log do sistema — Visualizar mensagens do sistema",
+  SE80:"Object Navigator — Navegar em todos os objetos ABAP",
+  SA38:"Executar programa ABAP diretamente",
+};
+
+const FILES = [
+  {
+    group:"Meus Programas",
+    items:[
+      { name:"Z_REPORT_ALV.abap",    code: `*&---------------------------------------------------------------------*
+*& Programa: Z_REPORT_ALV
+*& Descrição: Relatório ALV com filtros e layout personalizado
+*& Autor: Gabriel | Data: ${new Date().toLocaleDateString('pt-BR')}
+*&---------------------------------------------------------------------*
+REPORT z_report_alv.
+
+*-- Declarações globais
+TABLES: vbak, vbap.
+
+DATA: lt_vbak  TYPE TABLE OF vbak,
+      ls_vbak  LIKE LINE OF lt_vbak,
+      lo_alv   TYPE REF TO cl_salv_table,
+      lx_error TYPE REF TO cx_salv_error.
+
+*-- Selection screen
+SELECTION-SCREEN BEGIN OF BLOCK b1 WITH FRAME TITLE TEXT-001.
+  SELECT-OPTIONS: s_vkorg FOR vbak-vkorg,
+                  s_erdat FOR vbak-erdat.
+SELECTION-SCREEN END OF BLOCK b1.
+
+*&---------------------------------------------------------------------*
+*& START-OF-SELECTION
+*&---------------------------------------------------------------------*
+START-OF-SELECTION.
+
+  PERFORM buscar_dados.
+  PERFORM exibir_alv.
+
+*&---------------------------------------------------------------------*
+*& Form BUSCAR_DADOS
+*&---------------------------------------------------------------------*
+FORM buscar_dados.
+  SELECT *
+    FROM vbak
+    INTO TABLE lt_vbak
+    WHERE vkorg IN s_vkorg
+      AND erdat IN s_erdat.
+
+  IF sy-subrc <> 0.
+    MESSAGE 'Nenhum registro encontrado.' TYPE 'I'.
+    RETURN.
+  ENDIF.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form EXIBIR_ALV
+*&---------------------------------------------------------------------*
+FORM exibir_alv.
+  TRY.
+      cl_salv_table=>factory(
+        IMPORTING r_salv_table = lo_alv
+        CHANGING  t_table      = lt_vbak
+      ).
+      lo_alv->display( ).
+    CATCH cx_salv_error INTO lx_error.
+      MESSAGE lx_error->get_text( ) TYPE 'E'.
+  ENDTRY.
+ENDFORM.` },
+      { name:"Z_ODATA_SERVICE.abap", code: `*&---------------------------------------------------------------------*
+*& Programa: Z_ODATA_SERVICE - Exposição via OData / Gateway
+*& Autor: Gabriel
+*&---------------------------------------------------------------------*
+REPORT z_odata_service.
+
+CLASS zcl_odata_entity DEFINITION.
+  PUBLIC SECTION.
+    TYPES: BEGIN OF ty_material,
+             matnr TYPE matnr,
+             maktx TYPE maktx,
+             mtart TYPE mtart,
+             meins TYPE meins,
+           END OF ty_material.
+
+    CLASS-METHODS: get_materials
+      IMPORTING iv_mtart   TYPE mtart OPTIONAL
+      RETURNING VALUE(rt_mat) TYPE TABLE OF ty_material.
+ENDCLASS.
+
+CLASS zcl_odata_entity IMPLEMENTATION.
+  METHOD get_materials.
+    SELECT matnr maktx mtart meins
+      FROM mara AS m
+      INNER JOIN makt AS t
+        ON m~matnr = t~matnr
+           AND t~spras = sy-langu
+      INTO TABLE rt_mat
+      WHERE m~mtart = COND #( WHEN iv_mtart IS NOT INITIAL
+                               THEN iv_mtart ELSE m~mtart ).
+
+    SORT rt_mat BY matnr.
+  ENDMETHOD.
+ENDCLASS.
+
+START-OF-SELECTION.
+  DATA(lt_mats) = zcl_odata_entity=>get_materials( iv_mtart = 'FERT' ).
+  LOOP AT lt_mats INTO DATA(ls_mat).
+    WRITE: / ls_mat-matnr, ls_mat-maktx, ls_mat-mtart.
+  ENDLOOP.` },
+      { name:"Z_BAPI_EXEMPLO.abap",  code: `*&---------------------------------------------------------------------*
+*& Programa: Z_BAPI_EXEMPLO - Chamada de BAPI com tratamento de erros
+*& Autor: Gabriel
+*&---------------------------------------------------------------------*
+REPORT z_bapi_exemplo.
+
+DATA: ls_header   TYPE bapivbeln,
+      lt_items    TYPE TABLE OF bapiitemin,
+      ls_item     LIKE LINE OF lt_items,
+      lt_return   TYPE TABLE OF bapiret2,
+      ls_return   LIKE LINE OF lt_return.
+
+*-- Montar item de exemplo
+ls_item-material   = 'MAT-001'.
+ls_item-plant      = '0001'.
+ls_item-stge_loc   = '0001'.
+ls_item-move_type  = '101'.
+ls_item-entry_qnt  = 10.
+ls_item-entry_uom  = 'UN'.
+APPEND ls_item TO lt_items.
+
+*-- Chamar BAPI
+CALL FUNCTION 'BAPI_GOODSMVT_CREATE'
+  IMPORTING
+    goodsmvt_headret = ls_header
+  TABLES
+    goodsmvt_item    = lt_items
+    return           = lt_return.
+
+*-- Verificar retorno
+LOOP AT lt_return INTO ls_return
+  WHERE type = 'E' OR type = 'A'.
+  MESSAGE ls_return-message TYPE 'E'.
+ENDLOOP.
+
+IF sy-subrc = 0.
+  CALL FUNCTION 'BAPI_TRANSACTION_COMMIT'
+    EXPORTING wait = 'X'.
+  MESSAGE 'Movimento criado: ' && ls_header-vbeln TYPE 'S'.
+ENDIF.` },
+    ]
+  },
+  {
+    group:"Templates",
+    items:[
+      { name:"template_class.abap",  code: `*&---------------------------------------------------------------------*
+*& Template: Classe ABAP com interface
+*& Autor: Gabriel
+*&---------------------------------------------------------------------*
+
+INTERFACE zif_processable.
+  METHODS: process RETURNING VALUE(rv_ok) TYPE abap_bool.
+ENDINTERFACE.
+
+CLASS zcl_my_processor DEFINITION PUBLIC FINAL CREATE PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES: zif_processable.
+    METHODS: constructor
+               IMPORTING iv_input TYPE string.
+  PRIVATE SECTION.
+    DATA: mv_input TYPE string.
+ENDCLASS.
+
+CLASS zcl_my_processor IMPLEMENTATION.
+  METHOD constructor.
+    mv_input = iv_input.
+  ENDMETHOD.
+
+  METHOD zif_processable~process.
+    " Lógica aqui
+    rv_ok = abap_true.
+  ENDMETHOD.
+ENDCLASS.
+
+START-OF-SELECTION.
+  DATA(lo_proc) = NEW zcl_my_processor( iv_input = 'teste' ).
+  IF lo_proc->process( ) = abap_true.
+    WRITE: / 'Processado com sucesso!'.
+  ENDIF.` },
+      { name:"template_select.abap", code: `*&---------------------------------------------------------------------*
+*& Template: SELECT patterns modernos ABAP 7.4+
+*& Autor: Gabriel
+*&---------------------------------------------------------------------*
+REPORT z_select_patterns.
+
+" ── SELECT INTO TABLE inline
+SELECT matnr, maktx
+  FROM makt
+  WHERE spras = @sy-langu
+  INTO TABLE @DATA(lt_mat).
+
+" ── FOR ALL ENTRIES
+IF lt_mat IS NOT INITIAL.
+  SELECT matnr, labst
+    FROM mard
+    FOR ALL ENTRIES IN @lt_mat
+    WHERE matnr = @lt_mat-matnr
+    INTO TABLE @DATA(lt_stock).
+ENDIF.
+
+" ── JOIN moderno
+SELECT m~matnr, t~maktx, s~labst
+  FROM mara AS m
+  INNER JOIN makt AS t ON m~matnr = t~matnr AND t~spras = @sy-langu
+  LEFT OUTER JOIN mard AS s ON m~matnr = s~matnr
+  WHERE m~mtart = 'FERT'
+  ORDER BY m~matnr
+  INTO TABLE @DATA(lt_result).
+
+" ── Output
+LOOP AT lt_result INTO DATA(ls).
+  WRITE: / ls-matnr COLOR COL_KEY,
+           ls-maktx COLOR COL_NORMAL,
+           ls-labst COLOR COL_TOTAL.
+ENDLOOP.` },
+    ]
+  }
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let tabs = [
+  { id:1, name:"novo_programa.abap", code:`*&---------------------------------------------------------------------*
+*& Novo Programa ABAP
+*& Escreva seu código aqui...
+*&---------------------------------------------------------------------*
+REPORT znovo_programa.
+
+START-OF-SELECTION.
+  WRITE: / 'Olá, SAP!'.`, modified:false }
+];
+let activeTab = 1;
+let tabCounter = 2;
+let outputCollapsed = false;
+let activeOutputTab = "console";
+let sidebarCollapsed = false;
+
+// ── DOM refs
+const editor        = document.getElementById("codeEditor");
+const lineNums      = document.getElementById("lineNumbers");
+const outputBody    = document.getElementById("outputBody");
+const outputPanel   = document.getElementById("outputPanel");
+const tabsBar       = document.getElementById("tabsBar");
+const sidebarTree   = document.getElementById("sidebarTree");
+const bcFileName    = document.getElementById("bcFileName");
+const stProgram     = document.getElementById("stProgram");
+const stCursor      = document.getElementById("stCursor");
+const stLines       = document.getElementById("stLines");
+const stTime        = document.getElementById("stTime");
+const tcodeInput    = document.getElementById("tcodeInput");
+const toastEl       = document.getElementById("toast");
+
+// ══════════════════════════════════════
+// SYNTAX HIGHLIGHT — ABAP
+// ══════════════════════════════════════
+const KW = [
+  "REPORT","PROGRAM","FUNCTION","ENDFUNCTION","CLASS","ENDCLASS","METHOD","ENDMETHOD",
+  "INTERFACE","ENDINTERFACE","MODULE","ENDMODULE","FORM","ENDFORM","PERFORM",
+  "DATA","TYPES","CONSTANTS","PARAMETERS","SELECT-OPTIONS","TABLES","FIELD-SYMBOLS",
+  "TYPE","LIKE","VALUE","OPTIONAL","DEFAULT","EXPORTING","IMPORTING","CHANGING","TABLES","RETURNING",
+  "IF","ELSE","ELSEIF","ENDIF","CASE","WHEN","ENDCASE",
+  "DO","ENDDO","WHILE","ENDWHILE","LOOP","ENDLOOP","AT","ENDAT",
+  "SELECT","FROM","WHERE","INTO","TABLE","ORDER BY","GROUP BY","HAVING","INNER JOIN","LEFT OUTER JOIN",
+  "INSERT","UPDATE","DELETE","MODIFY","COMMIT","ROLLBACK",
+  "MOVE","CLEAR","REFRESH","FREE","SORT","COLLECT","APPEND","READ","WRITE","NEW-LINE",
+  "CALL","FUNCTION","METHOD","BADI","TRANSACTION","SCREEN","SELECTION-SCREEN","BLOCK",
+  "MESSAGE","RAISE","CATCH","TRY","ENDTRY","CLEANUP","FINALLY","RESUME",
+  "EXIT","RETURN","CONTINUE","CHECK","ASSERT",
+  "NEW","CREATE","OBJECT","INSTANCE","REF","DEREF","CAST",
+  "START-OF-SELECTION","END-OF-SELECTION","INITIALIZATION","AT SELECTION-SCREEN",
+  "CONCATENATE","SPLIT","CONDENSE","REPLACE","TRANSLATE","SHIFT","SEARCH","FIND",
+  "DESCRIBE","ASSIGN","UNASSIGN","AUTHORITY-CHECK",
+  "AND","OR","NOT","IN","EQ","NE","LT","GT","LE","GE","BETWEEN","IS","INITIAL","BOUND","SUPPLIED",
+  "IMPORTING","EXPORTING","USING","RAISING","FOR","ALL","ENTRIES","BYPASSING","BUFFER",
+  "DEFINE","END-OF-DEFINITION","INCLUDE","NODES","ABSTRACT","FINAL","PUBLIC","PROTECTED","PRIVATE",
+  "STATIC","READ-ONLY","ALIASES","EVENTS","CLASS-EVENTS","CLASS-METHODS","CLASS-DATA",
+];
+const KW2 = ["BEGIN","END","OF","AS","WITH","FRAME","TITLE","LINE","NO-HEADING","DECIMALS"];
+const TYPES = [
+  "string","i","p","f","d","t","c","n","x","b","int1","int2","int4","int8",
+  "decfloat16","decfloat34","xstring","abap_bool","char","numc",
+  "matnr","maktx","mtart","meins","vbeln","matnr","werks","lgort",
+  "TABLE OF","TYPE REF TO","LINE OF","TABLE","HASHED TABLE","SORTED TABLE","STANDARD TABLE",
+];
+const SAP_TOKENS = [
+  "BAPI_","cl_salv_table","cl_salv_functions","cl_gui_alv_grid","cx_salv_error",
+  "cx_root","IF_SALV_","CL_ABAP_","CL_SBAL_","BAPIRET2","BAPIITMDET",
+  "sy-subrc","sy-tabix","sy-datum","sy-uzeit","sy-uname","sy-mandt","sy-langu",
+  "sy-msgid","sy-msgno","sy-msgv1","sy-msgv2","sy-dbcnt","sy-tfill","sy-lines",
+  "abap_true","abap_false","SPACE","INITIAL",
+  "SALV_TABLE","SALV_FUNCTIONS","SALV_COLUMNS",
+];
+
+function escHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function highlightABAP(code){
+  const lines = code.split("\n");
+  return lines.map(line => {
+    // Comentários
+    if(/^\s*\*/.test(line)) return `<span class="cmt">${escHtml(line)}</span>`;
+    if(/^\s*"/.test(line))  return `<span class="cmt">${escHtml(line)}</span>`;
+
+    let esc = escHtml(line);
+
+    // Inline comments after "
+    esc = esc.replace(/(&quot;.*$)/g, '<span class="cmt">$1</span>');
+
+    // Strings
+    esc = esc.replace(/'([^']*)'/g, "<span class=\"str\">'$1'</span>");
+
+    // sy-* variáveis
+    esc = esc.replace(/\b(sy-[a-z_]+)\b/gi, '<span class="syvar">$1</span>');
+
+    // SAP tokens especiais
+    SAP_TOKENS.forEach(t => {
+      if(t.endsWith("_")){
+        const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}[A-Z0-9_]*)`, "gi");
+        esc = esc.replace(re, '<span class="sap">$1</span>');
+      } else {
+        const re = new RegExp(`\\b(${t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})\\b`, "gi");
+        esc = esc.replace(re, '<span class="sap">$1</span>');
+      }
+    });
+
+    // Tipos
+    TYPES.forEach(t => {
+      const re = new RegExp(`\\b(${t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})\\b`, "gi");
+      esc = esc.replace(re, '<span class="type">$1</span>');
+    });
+
+    // Keywords primárias (todas maiúsculas)
+    KW.forEach(k => {
+      const re = new RegExp(`\\b(${k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})\\b`, "g");
+      esc = esc.replace(re, '<span class="kw">$1</span>');
+    });
+
+    // Keywords secundárias
+    KW2.forEach(k => {
+      const re = new RegExp(`\\b(${k})\\b`, "g");
+      esc = esc.replace(re, '<span class="kw2">$1</span>');
+    });
+
+    // Números
+    esc = esc.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
+
+    return esc;
+  }).join("\n");
+}
+
+// ══════════════════════════════════════
+// LINE NUMBERS
+// ══════════════════════════════════════
+function updateLineNumbers(){
+  const lines = editor.value.split("\n");
+  lineNums.innerHTML = lines.map((_,i) => `<span class="line-num" id="ln${i+1}">${i+1}</span>`).join("");
+  stLines.textContent = `${lines.length} ${lines.length === 1 ? "linha" : "linhas"}`;
+}
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+function renderTabs(){
+  // Remove tabs existentes (mantém o botão +)
+  tabsBar.querySelectorAll(".tab").forEach(t => t.remove());
+  const addBtn = document.getElementById("btnAddTab");
+
+  tabs.forEach(t => {
+    const el = document.createElement("div");
+    el.className = `tab${t.id === activeTab ? " active" : ""}${t.modified ? " modified" : ""}`;
+    el.dataset.id = t.id;
+    el.innerHTML = `<span>${t.name}</span><button class="tab__close" data-id="${t.id}" title="Fechar">×</button>`;
+    el.addEventListener("click", e => {
+      if(e.target.closest(".tab__close")) return;
+      switchTab(t.id);
+    });
+    el.querySelector(".tab__close").addEventListener("click", () => closeTab(t.id));
+    tabsBar.insertBefore(el, addBtn);
+  });
+}
+
+function switchTab(id){
+  // Salva código atual
+  const cur = tabs.find(t => t.id === activeTab);
+  if(cur) cur.code = editor.value;
+
+  activeTab = id;
+  const tab = tabs.find(t => t.id === id);
+  if(!tab) return;
+
+  editor.value = tab.code;
+  bcFileName.textContent = tab.name;
+  updateProgramName(tab.name);
+  updateLineNumbers();
+  renderTabs();
+}
+
+function closeTab(id){
+  if(tabs.length === 1){ showToast("⚠ Não é possível fechar a última aba"); return; }
+  tabs = tabs.filter(t => t.id !== id);
+  if(activeTab === id) activeTab = tabs[tabs.length-1].id;
+  switchTab(activeTab);
+}
+
+function addTab(name, code){
+  const id = tabCounter++;
+  tabs.push({ id, name: name||`znovo_${id}.abap`, code: code||"*& Novo programa ABAP\nREPORT znovo.\n\nSTART-OF-SELECTION.\n  WRITE: / 'Hello World!'.", modified:false });
+  switchTab(id);
+}
+
+// ══════════════════════════════════════
+// SIDEBAR TREE
+// ══════════════════════════════════════
+function renderSidebar(){
+  sidebarTree.innerHTML = FILES.map(group => `
+    <div class="tree-group open">
+      <div class="tree-group-label">${group.group}</div>
+      ${group.items.map(f => `
+        <button class="tree-file-btn" data-file="${f.name}" title="${f.name}">
+          <span class="file-ico">📄</span>
+          <span>${f.name}</span>
+        </button>`).join("")}
+    </div>`).join("");
+
+  sidebarTree.querySelectorAll(".tree-file-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const fname = btn.dataset.file;
+      // Verifica se já está aberto
+      const existing = tabs.find(t => t.name === fname);
+      if(existing){ switchTab(existing.id); return; }
+      // Busca código
+      let code = "";
+      FILES.forEach(g => {
+        const f = g.items.find(i => i.name === fname);
+        if(f) code = f.code;
+      });
+      addTab(fname, code);
+      sidebarTree.querySelectorAll(".tree-file-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  });
+
+  sidebarTree.querySelectorAll(".tree-group-label").forEach(lbl => {
+    lbl.addEventListener("click", () => lbl.parentElement.classList.toggle("open"));
+  });
+}
+
+// ══════════════════════════════════════
+// OUTPUT
+// ══════════════════════════════════════
+function printLine(text, cls="", prefix="[OUTPUT]"){
+  const div = document.createElement("div");
+  div.className = "out-line";
+  div.innerHTML = `<span class="out-prefix">${escHtml(prefix)}</span><span class="out-text ${cls}">${escHtml(text)}</span>`;
+  outputBody.appendChild(div);
+  outputBody.scrollTop = outputBody.scrollHeight;
+}
+function printRaw(html){
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  outputBody.appendChild(div);
+  outputBody.scrollTop = outputBody.scrollHeight;
+}
+function clearOutput(){ outputBody.innerHTML = ""; }
+
+function simulateExecution(code){
+  clearOutput();
+  const now = new Date();
+  printLine(`▶ Execução iniciada — ${now.toLocaleTimeString('pt-BR')}`, "out-dim", "[SYS]");
+  printLine("", "out-dim", "");
+
+  // Detecta WRITE statements
+  const writes = [...code.matchAll(/WRITE\s*:?\s*\/?\s*(.+?)\./gi)];
+  // Detecta SELECT
+  const selects = [...code.matchAll(/SELECT\s+([\s\S]+?)\s+FROM\s+(\w+)/gi)];
+  // Detecta CALL FUNCTION
+  const calls = [...code.matchAll(/CALL\s+FUNCTION\s+'([^']+)'/gi)];
+  // Detecta MESSAGE
+  const msgs = [...code.matchAll(/MESSAGE\s+'([^']+)'\s+TYPE\s+'([A-Z])'/gi)];
+  // Detecta REPORT name
+  const repMatch = code.match(/REPORT\s+(\w+)/i);
+  const repName = repMatch ? repMatch[1].toUpperCase() : "ZNOVO";
+
+  stProgram.textContent = `Programa: ${repName}`;
+
+  printLine(`Programa: ${repName}`, "out-info", "[INFO]");
+
+  // Simula SELECT
+  if(selects.length > 0){
+    selects.forEach(m => {
+      const table = m[2].toUpperCase();
+      const count = Math.floor(Math.random() * 50) + 5;
+      printLine(`SELECT FROM ${table} — ${count} registros lidos (simulado)`, "out-info", "[SQL ]");
+    });
+  }
+
+  // Simula CALL FUNCTION
+  if(calls.length > 0){
+    calls.forEach(m => {
+      printLine(`Chamando módulo de função: ${m[1]}`, "out-info", "[RFC ]");
+      printLine(`sy-subrc = 0 (sucesso simulado)`, "out-success", "[RFC ]");
+    });
+  }
+
+  // Simula MESSAGE
+  msgs.forEach(m => {
+    const types = {S:"out-success",I:"out-info",W:"out-warn",E:"out-error",A:"out-error"};
+    printLine(`Mensagem tipo ${m[2]}: ${m[1]}`, types[m[2]]||"out-info", "[MSG ]");
+  });
+
+  // Simula WRITEs
+  if(writes.length > 0){
+    printLine("", "", "");
+    printLine("─── Output de tela (lista ABAP) ───────────────────", "out-dim", "");
+    writes.forEach(w => {
+      let txt = w[1].replace(/'/g,"").replace(/\s+/g," ").trim();
+      txt = txt.replace(/&&/g,"").replace(/[A-Z]{2}[A-Z0-9_\-]+/g, w => {
+        const samples = {
+          "SY-UNAME":"GABRIEL","SY-DATUM":now.toLocaleDateString('pt-BR'),
+          "SY-UZEIT":now.toLocaleTimeString('pt-BR'),"SY-MANDT":"100",
+        };
+        return samples[w.toUpperCase()] || `<${w}>`;
+      });
+      printLine(txt, "out-success", " >>> ");
+    });
+  }
+
+  // Se tem ALV/SALV — simula tabela
+  if(/cl_salv_table|ALV_GRID|SALV/i.test(code) && activeOutputTab === "spool"){
+    renderSampleALV();
+  } else if(/cl_salv_table|ALV_GRID|SALV/i.test(code)){
+    printLine("", "", "");
+    printLine("Relatório ALV detectado — veja a aba 'Spool / ALV' para o output", "out-warn", "[ALV ]");
+    switchOutputTab("spool");
+    renderSampleALV();
+  }
+
+  printLine("", "", "");
+  printLine(`Execução concluída — ${new Date().toLocaleTimeString('pt-BR')}`, "out-success", "[SYS]");
+  printLine(`sy-subrc = 0`, "out-dim", "[SYS]");
+
+  // Expand output se collapsed
+  if(outputCollapsed){
+    outputCollapsed = false;
+    outputPanel.classList.remove("collapsed");
+    document.getElementById("btnToggleOutput").textContent = "▲";
+  }
+}
+
+function renderSampleALV(){
+  clearOutput();
+  printLine("Exibindo relatório ALV (dados simulados):", "out-info", "[ALV ]");
+  printLine("", "", "");
+  const html = `
+    <table class="out-table">
+      <thead><tr>
+        <th>VBELN</th><th>ERDAT</th><th>KUNNR</th><th>NETWR</th><th>WAERK</th>
+      </tr></thead>
+      <tbody>
+        ${[
+          ["0000001234","${new Date().toLocaleDateString('pt-BR')}","0000012345","15.000,00","BRL"],
+          ["0000001235","${new Date().toLocaleDateString('pt-BR')}","0000012346","8.500,00","BRL"],
+          ["0000001236","${new Date().toLocaleDateString('pt-BR')}","0000012347","22.300,00","BRL"],
+          ["0000001237","${new Date().toLocaleDateString('pt-BR')}","0000012348","4.200,00","BRL"],
+          ["0000001238","${new Date().toLocaleDateString('pt-BR')}","0000012349","67.800,00","BRL"],
+        ].map(r => `<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}
+      </tbody>
+    </table>`;
+  printRaw(html);
+  printLine("5 registros exibidos | F2 = Detalhes | Ctrl+P = Imprimir", "out-dim", "[ALV ]");
+}
+
+function checkSyntax(code){
+  clearOutput();
+  switchOutputTab("log");
+  printLine(`Verificando sintaxe de ${tabs.find(t=>t.id===activeTab)?.name}...`, "out-info", "[CHK ]");
+  setTimeout(()=>{
+    const issues = [];
+    // Verifica se REPORT está no início
+    if(!/REPORT\s+\w+/i.test(code)) issues.push({line:1,msg:"REPORT statement não encontrado",sev:"W"});
+    // Conta IF/ENDIF
+    const ifs    = (code.match(/\bIF\b/gi)||[]).length;
+    const endifs = (code.match(/\bENDIF\b/gi)||[]).length;
+    if(ifs !== endifs) issues.push({line:"?",msg:`IF sem ENDIF correspondente (${ifs} IF × ${endifs} ENDIF)`,sev:"E"});
+    // Conta LOOP/ENDLOOP
+    const loops    = (code.match(/\bLOOP\s+AT\b/gi)||[]).length;
+    const endloops = (code.match(/\bENDLOOP\b/gi)||[]).length;
+    if(loops !== endloops) issues.push({line:"?",msg:`LOOP AT sem ENDLOOP (${loops} × ${endloops})`,sev:"E"});
+    // Conta FORM/ENDFORM
+    const forms    = (code.match(/^\s*FORM\s+/gim)||[]).length;
+    const endforms = (code.match(/^\s*ENDFORM/gim)||[]).length;
+    if(forms !== endforms) issues.push({line:"?",msg:`FORM sem ENDFORM (${forms} × ${endforms})`,sev:"E"});
+
+    if(issues.length === 0){
+      printLine("✔ Sem erros de sintaxe — programa pronto para execução", "out-success", "[CHK ]");
+    } else {
+      issues.forEach(i => {
+        const cls = i.sev==="E" ? "out-error" : "out-warn";
+        printLine(`Linha ${i.line}: [${i.sev}] ${i.msg}`, cls, "[CHK ]");
+      });
+    }
+    printLine(`${issues.filter(i=>i.sev==="E").length} erros, ${issues.filter(i=>i.sev==="W").length} avisos`, "out-dim", "[CHK ]");
+  }, 400);
+}
+
+function switchOutputTab(name){
+  activeOutputTab = name;
+  document.querySelectorAll(".output-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+}
+
+// ══════════════════════════════════════
+// T-CODE MODAL
+// ══════════════════════════════════════
+function openTcodeModal(code){
+  const upper = code.toUpperCase().trim();
+  const desc = TCODE_DESC[upper] || `Transação ${upper} — função não disponível neste ambiente`;
+  document.getElementById("tcodeModalTitle").textContent = `⚙ ${upper}`;
+  document.getElementById("tcodeModalDesc").textContent = desc;
+  document.getElementById("tcodeModalBg").classList.add("open");
+}
+document.getElementById("tcodeModalCancel").addEventListener("click", () => {
+  document.getElementById("tcodeModalBg").classList.remove("open");
+});
+document.getElementById("tcodeModalOk").addEventListener("click", () => {
+  document.getElementById("tcodeModalBg").classList.remove("open");
+  const code = tcodeInput.value.toUpperCase().trim();
+  if(code === "SE38" || code === "SA38"){
+    showToast("SE38 — Já estamos no Editor ABAP 😄");
+  } else {
+    showToast(`${code} — Navegação simulada`);
+  }
+});
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+}
+
+// ══════════════════════════════════════
+// UPDATE HELPERS
+// ══════════════════════════════════════
+function updateProgramName(filename){
+  const name = filename.replace(".abap","").toUpperCase();
+  stProgram.textContent = `Programa: ${name}`;
+}
+
+function updateClock(){
+  stTime.textContent = new Date().toLocaleTimeString('pt-BR');
+}
+
+// ══════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════
+editor.addEventListener("input", () => {
+  const cur = tabs.find(t => t.id === activeTab);
+  if(cur){ cur.code = editor.value; cur.modified = true; }
+  updateLineNumbers();
+  renderTabs();
+});
+
+editor.addEventListener("keydown", e => {
+  // Tab key → insert 2 spaces
+  if(e.key === "Tab"){
+    e.preventDefault();
+    const s = editor.selectionStart;
+    editor.value = editor.value.slice(0,s) + "  " + editor.value.slice(editor.selectionEnd);
+    editor.selectionStart = editor.selectionEnd = s + 2;
+    updateLineNumbers();
+  }
+  // Ctrl+S → save
+  if(e.ctrlKey && e.key === "s"){
+    e.preventDefault();
+    const cur = tabs.find(t => t.id === activeTab);
+    if(cur){ cur.modified = false; renderTabs(); }
+    showToast("💾 Arquivo salvo (local)");
+  }
+  // F8 → run
+  if(e.key === "F8"){
+    e.preventDefault();
+    simulateExecution(editor.value);
+  }
+  // Ctrl+F2 → check
+  if(e.ctrlKey && e.key === "F2"){
+    e.preventDefault();
+    checkSyntax(editor.value);
+  }
+});
+
+editor.addEventListener("keyup", () => {
+  const pos = editor.selectionStart;
+  const lines = editor.value.slice(0,pos).split("\n");
+  stCursor.textContent = `Ln ${lines.length}, Col ${lines[lines.length-1].length+1}`;
+
+  // Highlight active line number
+  lineNums.querySelectorAll(".line-num").forEach((el,i) => {
+    el.classList.toggle("active", i+1 === lines.length);
+  });
+});
+
+editor.addEventListener("scroll", () => {
+  lineNums.style.marginTop = `-${editor.scrollTop}px`;
+});
+
+// Botões toolbar
+document.getElementById("btnRun").addEventListener("click", () => simulateExecution(editor.value));
+document.getElementById("btnCheck").addEventListener("click", () => checkSyntax(editor.value));
+document.getElementById("btnNew").addEventListener("click", () => addTab());
+document.getElementById("btnClear").addEventListener("click", () => { editor.value = ""; updateLineNumbers(); });
+document.getElementById("btnSave").addEventListener("click", () => {
+  const cur = tabs.find(t => t.id === activeTab);
+  if(cur){ cur.modified = false; renderTabs(); }
+  showToast("💾 Arquivo salvo (local)");
+});
+document.getElementById("btnFormat").addEventListener("click", () => {
+  // Formata identação simples
+  const lines = editor.value.split("\n");
+  let indent = 0;
+  const inc = ["IF","LOOP AT","DO.","WHILE","FORM ","CLASS ","METHOD ","FUNCTION ","TRY.","CASE "];
+  const dec = ["ENDIF","ENDLOOP","ENDDO","ENDWHILE","ENDFORM","ENDCLASS","ENDMETHOD","ENDFUNCTION","ENDTRY","ENDCASE"];
+  const formatted = lines.map(l => {
+    const trimmed = l.trim();
+    if(dec.some(k => trimmed.toUpperCase().startsWith(k))) indent = Math.max(0, indent-1);
+    const out = "  ".repeat(indent) + trimmed;
+    if(inc.some(k => trimmed.toUpperCase().startsWith(k))) indent++;
+    return out;
+  }).join("\n");
+  editor.value = formatted;
+  updateLineNumbers();
+  showToast("⟷ Código formatado");
+});
+
+document.getElementById("btnAddTab").addEventListener("click", () => addTab());
+
+document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+  sidebarCollapsed = !sidebarCollapsed;
+  document.getElementById("ideSidebar").classList.toggle("collapsed", sidebarCollapsed);
+});
+document.getElementById("btnCollapseSidebar").addEventListener("click", () => {
+  sidebarCollapsed = true;
+  document.getElementById("ideSidebar").classList.add("collapsed");
+});
+
+// Output panel
+document.getElementById("btnToggleOutput").addEventListener("click", e => {
+  e.stopPropagation();
+  outputCollapsed = !outputCollapsed;
+  outputPanel.classList.toggle("collapsed", outputCollapsed);
+  document.getElementById("btnToggleOutput").textContent = outputCollapsed ? "▲" : "▼";
+});
+document.querySelectorAll(".output-tab").forEach(t => {
+  t.addEventListener("click", () => {
+    switchOutputTab(t.dataset.tab);
+    if(t.dataset.tab === "spool" && /cl_salv_table|ALV_GRID|SALV/i.test(editor.value)){
+      clearOutput(); renderSampleALV();
+    }
+  });
+});
+
+// T-Code
+tcodeInput.addEventListener("keydown", e => {
+  if(e.key === "Enter") openTcodeModal(tcodeInput.value);
+});
+
+// Resize handle
+(function(){
+  const handle = document.getElementById("resizeHandle");
+  let dragging = false, startY=0, startH=0;
+  handle.addEventListener("mousedown", e => {
+    dragging=true; startY=e.clientY; startH=outputPanel.offsetHeight;
+    document.body.style.cursor="ns-resize";
+  });
+  window.addEventListener("mousemove", e => {
+    if(!dragging) return;
+    const delta = startY - e.clientY;
+    const newH = Math.min(Math.max(startH+delta, 32), 500);
+    outputPanel.style.height = newH + "px";
+    if(newH <= 36) outputPanel.classList.add("collapsed");
+    else outputPanel.classList.remove("collapsed");
+  });
+  window.addEventListener("mouseup", () => {
+    dragging=false; document.body.style.cursor="";
+  });
+})();
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+renderTabs();
+renderSidebar();
+updateLineNumbers();
+setInterval(updateClock, 1000);
+updateClock();
+
+// Mensagem inicial no output
+printLine("SAP ABAP Workbench — Portfólio Gabriel", "out-success", "[SYS]");
+printLine(`Sistema iniciado — ${new Date().toLocaleString('pt-BR')}`, "out-dim", "[SYS]");
+printLine("Use F8 ou ▶ Executar para rodar seu código ABAP", "out-info", "[SYS]");
+printLine("Ctrl+S = Salvar | Ctrl+F2 = Verificar Sintaxe | F8 = Executar", "out-dim", "[SYS]");
+</script>
+</body>
+</html>
